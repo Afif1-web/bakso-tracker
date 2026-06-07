@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#c0392b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bakso Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>🍜 Usaha Bakso - Pencatat Harian</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Oswald:wght@500;700&display=swap');
+
+  :root {
+    --merah: #c0392b;
+    --merah-tua: #96281b;
+    --merah-muda: #f1948a;
+    --oranye: #e67e22;
+    --kuning: #f39c12;
+    --hijau: #27ae60;
+    --hijau-muda: #2ecc71;
+    --biru: #2980b9;
+    --putih: #fdf6f0;
+    --krem: #fef9f5;
+    --abu: #6c757d;
+    --gelap: #2c1810;
+    --bg: #fef5ee;
+    --kartu: #ffffff;
+    --border: #f0d9cc;
+    --shadow: rgba(192,57,43,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--gelap);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--merah-tua) 0%, var(--merah) 50%, var(--oranye) 100%);
+    color: white;
+    padding: 20px 16px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .header-icon { font-size: 36px; }
+  .header-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .header-sub {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-left: 48px;
+  }
+  .tanggal-hari-ini {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: white;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .tab {
+    flex: 1;
+    padding: 13px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--abu);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.aktif {
+    color: var(--merah);
+    border-bottom-color: var(--merah);
+  }
+  .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* SECTION */
+  .section { display: none; padding: 16px; }
+  .section.aktif { display: block; }
+
+  /* KARTU */
+  .kartu {
+    background: var(--kartu);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .kartu-judul {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    color: var(--merah-tua);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* FORM INPUT */
+  .form-group { margin-bottom: 12px; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--abu);
+    margin-bottom: 5px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    color: var(--gelap);
+    background: var(--krem);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--merah); background: white; }
+  .form-input[type="date"] { font-size: 14px; }
+
+  /* GRID 2 KOLOM */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* TOMBOL */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-merah {
+    background: linear-gradient(135deg, var(--merah), var(--oranye));
+    color: white;
+    box-shadow: 0 4px 15px rgba(192,57,43,0.4);
+  }
+  .btn-merah:active { transform: scale(0.98); }
+  .btn-hijau {
+    background: linear-gradient(135deg, var(--hijau), var(--hijau-muda));
+    color: white;
+    box-shadow: 0 4px 15px rgba(39,174,96,0.4);
+  }
+  .btn-abu {
+    background: #ecf0f1;
+    color: var(--abu);
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  /* RINGKASAN HARI INI */
+  .ringkasan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ringkasan-item {
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .ringkasan-item.pendapatan { background: linear-gradient(135deg, #ebf5fb, #d6eaf8); }
+  .ringkasan-item.modal { background: linear-gradient(135deg, #fef9e7, #fdebd0); }
+  .ringkasan-item.untung { background: linear-gradient(135deg, #eafaf1, #d5f5e3); }
+  .ringkasan-item.rugi { background: linear-gradient(135deg, #fdedec, #fad7d2); }
+  .ringkasan-label { font-size: 11px; font-weight: 700; color: var(--abu); text-transform: uppercase; }
+  .ringkasan-nilai {
+    font-size: 18px;
+    font-weight: 900;
+    margin-top: 4px;
+  }
+  .ringkasan-item.pendapatan .ringkasan-nilai { color: var(--biru); }
+  .ringkasan-item.modal .ringkasan-nilai { color: var(--oranye); }
+  .ringkasan-item.untung .ringkasan-nilai { color: var(--hijau); }
+  .ringkasan-item.rugi .ringkasan-nilai { color: var(--merah); }
+
+  /* TABEL */
+  .tabel-wrapper { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 480px;
+  }
+  th {
+    background: linear-gradient(135deg, var(--merah-tua), var(--merah));
+    color: white;
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 8px;
+    text-align: center;
+    border-bottom: 1px solid #f5e6df;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td { background: #fdf5f0; }
+  tr:hover td { background: #fde8df; }
+  .td-untung { color: var(--hijau); font-weight: 800; }
+  .td-rugi { color: var(--merah); font-weight: 800; }
+  .td-aksi {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+  }
+  .btn-kecil {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+  }
+  .btn-edit { background: #fff3cd; color: #856404; }
+  .btn-hapus { background: #f8d7da; color: #721c24; }
+
+  /* GRAFIK */
+  .grafik-container {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  canvas { display: block; max-width: 100%; }
+
+  /* STATISTIK TOTAL */
+  .stat-total {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-item {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-emoji { font-size: 22px; }
+  .stat-label { font-size: 10px; color: var(--abu); font-weight: 700; margin: 4px 0 2px; }
+  .stat-nilai { font-size: 13px; font-weight: 900; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-untung { background: #d5f5e3; color: #1e8449; }
+  .badge-rugi { background: #fde8e8; color: #c0392b; }
+  .badge-impas { background: #fef9e7; color: #d68910; }
+
+  /* MODAL EDIT */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 999;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.tampil { display: flex; }
+  .modal-konten {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 32px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-judul {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    color: var(--merah);
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-tutup {
+    background: #f0f0f0;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  /* KOSONG */
+  .kosong {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--abu);
+  }
+  .kosong-emoji { font-size: 48px; margin-bottom: 12px; }
+  .kosong-teks { font-size: 14px; }
+
+  /* NOTIF */
+  .notif {
+    position: fixed;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--hijau);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  .notif.tampil { opacity: 1; }
+
+  /* FOOTER BOTTOM NAV jika layar kecil */
+  @media (max-width: 400px) {
+    .tab { font-size: 10px; }
+    .ringkasan-nilai { font-size: 15px; }
+  }
+
+  .section-judul {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    color: var(--gelap);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="header-icon">🍜</span>
+    <div>
+      <div class="header-title">USAHA BAKSO</div>
+    </div>
+  </div>
+  <div class="header-sub">Pencatat Pendapatan & Keuntungan Harian</div>
+  <div class="tanggal-hari-ini" id="tanggalHeader">📅 Memuat...</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab aktif" onclick="gantiTab('input')">
+    <span class="tab-icon">✏️</span>Input
+  </div>
+  <div class="tab" onclick="gantiTab('rekap')">
+    <span class="tab-icon">📋</span>Rekap
+  </div>
+  <div class="tab" onclick="gantiTab('grafik')">
+    <span class="tab-icon">📈</span>Grafik
+  </div>
+  <div class="tab" onclick="gantiTab('statistik')">
+    <span class="tab-icon">🏆</span>Statistik
+  </div>
+</div>
+
+<!-- ========== TAB INPUT ========== -->
+<div class="section aktif" id="sec-input">
+  <!-- Ringkasan Hari Ini -->
+  <div class="kartu">
+    <div class="kartu-judul">📊 Ringkasan Hari Ini</div>
+    <div class="ringkasan-grid">
+      <div class="ringkasan-item pendapatan">
+        <div class="ringkasan-label">💰 Pendapatan</div>
+        <div class="ringkasan-nilai" id="sum-pendapatan">Rp 0</div>
+      </div>
+      <div class="ringkasan-item modal">
+        <div class="ringkasan-label">🛒 Modal</div>
+        <div class="ringkasan-nilai" id="sum-modal">Rp 0</div>
+      </div>
+    </div>
+    <div class="ringkasan-grid">
+      <div class="ringkasan-item untung" id="box-untung">
+        <div class="ringkasan-label">✅ Keuntungan</div>
+        <div class="ringkasan-nilai" id="sum-untung">Rp 0</div>
+      </div>
+      <div class="ringkasan-item untung" id="box-margin">
+        <div class="ringkasan-label">📈 Margin</div>
+        <div class="ringkasan-nilai" id="sum-margin">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Input -->
+  <div class="kartu">
+    <div class="kartu-judul" id="form-judul">➕ Tambah Data Harian</div>
+    <input type="hidden" id="edit-id" value="">
+
+    <div class="form-group">
+      <label class="form-label">📅 Tanggal</label>
+      <input type="date" class="form-input" id="inp-tanggal">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">💰 Pendapatan (Rp)</label>
+        <input type="number" class="form-input" id="inp-pendapatan" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🛒 Modal (Rp)</label>
+        <input type="number" class="form-input" id="inp-modal" placeholder="0" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📝 Catatan (opsional)</label>
+      <input type="text" class="form-input" id="inp-catatan" placeholder="Cuaca, promo, dll...">
+    </div>
+
+    <button class="btn btn-merah" id="btn-simpan" onclick="simpanData()">
+      💾 Simpan Data
+    </button>
+    <br>
+    <button class="btn btn-abu" onclick="batalEdit()" id="btn-batal" style="display:none; margin-top:8px;">
+      ✖ Batal Edit
+    </button>
+  </div>
+</div>
+
+<!-- ========== TAB REKAP ========== -->
+<div class="section" id="sec-rekap">
+  <p class="section-judul">📋 Rekap Data Harian</p>
+
+  <!-- Filter -->
+  <div class="kartu" style="padding: 12px 16px;">
+    <div class="grid-2">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Filter Bulan</label>
+        <input type="month" class="form-input" id="filter-bulan" onchange="tampilkanRekap()" style="font-size:13px; padding:9px 12px;">
+      </div>
+      <div class="form-group" style="margin:0; display:flex; align-items:flex-end;">
+        <button class="btn btn-abu" onclick="resetFilter()" style="width:100%; padding:9px 8px; font-size:12px;">
+          🔄 Semua Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <div class="tabel-wrapper">
+      <table id="tabel-rekap">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Pendapatan</th>
+            <th>Modal</th>
+            <th>Untung/Rugi</th>
+            <th>Margin</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-rekap">
+          <tr><td colspan="6"><div class="kosong"><div class="kosong-emoji">📭</div><div class="kosong-teks">Belum ada data</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB GRAFIK ========== -->
+<div class="section" id="sec-grafik">
+  <p class="section-judul">📈 Grafik Perkembangan Usaha</p>
+
+  <div class="kartu">
+    <div class="kartu-judul">📊 Pendapatan, Modal & Keuntungan</div>
+    <div class="grafik-container">
+      <canvas id="grafik-bar" height="220"></canvas>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#2980b9"></div>Pendapatan</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e67e22"></div>Modal</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>Keuntungan</div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <div class="kartu-judul">📉 Tren Keuntungan Harian</div>
+    <div class="grafik-container">
+      <canvas id="grafik-line" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB STATISTIK ========== -->
+<div class="section" id="sec-statistik">
+  <p class="section-judul">🏆 Statistik Usaha Bakso</p>
+
+  <div class="stat-total">
+    <div class="stat-item">
+      <div class="stat-emoji">📅</div>
+      <div class="stat-label">Total Hari</div>
+      <div class="stat-nilai" id="st-hari">0</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-emoji">💰</div>
+      <div class="stat-label">Total Omzet</div>
+      <div class="stat-nilai" id="st-omzet" style="color:var(--biru)">Rp 0</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-emoji">✅</div>
+      <div class="stat-label">Total Untung</div>
+      <div class="stat-nilai" id="st-untung" style="color:var(--hijau)">Rp 0</div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <div class="kartu-judul">🥇 Rekor Terbaik & Terburuk</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="background:#eafaf1; border-radius:10px; padding:12px;">
+        <div style="font-size:11px; color:var(--abu); font-weight:700; text-transform:uppercase;">🏆 Hari Terbaik</div>
+        <div style="font-size:15px; font-weight:800; color:var(--hijau); margin-top:4px;" id="st-terbaik">-</div>
+      </div>
+      <div style="background:#fdedec; border-radius:10px; padding:12px;">
+        <div style="font-size:11px; color:var(--abu); font-weight:700; text-transform:uppercase;">📉 Hari Terburuk</div>
+        <div style="font-size:15px; font-weight:800; color:var(--merah); margin-top:4px;" id="st-terburuk">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <div class="kartu-judul">📊 Rata-Rata Per Hari</div>
+    <div class="stat-total">
+      <div class="stat-item">
+        <div class="stat-emoji">💵</div>
+        <div class="stat-label">Avg Omzet</div>
+        <div class="stat-nilai" id="st-avg-omzet" style="color:var(--biru)">Rp 0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-emoji">🛒</div>
+        <div class="stat-label">Avg Modal</div>
+        <div class="stat-nilai" id="st-avg-modal" style="color:var(--oranye)">Rp 0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-emoji">📈</div>
+        <div class="stat-label">Avg Untung</div>
+        <div class="stat-nilai" id="st-avg-untung" style="color:var(--hijau)">Rp 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kartu">
+    <div class="kartu-judul">📅 Hari Terbaik per Minggu</div>
+    <div id="st-hari-minggu" style="display:flex; flex-wrap:wrap; gap:8px;">
+      <!-- diisi JS -->
+    </div>
+  </div>
+
+  <button class="btn btn-merah" onclick="if(confirm('Hapus SEMUA data? Tidak bisa dibatalkan!')) hapusSemua()" style="margin-top:8px;">
+    🗑️ Hapus Semua Data
+  </button>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal-bg" id="modal-bg" onclick="tutupModal(event)">
+  <div class="modal-konten">
+    <div class="modal-judul">
+      ✏️ Edit Data
+      <button class="modal-tutup" onclick="tutupModalLangsung()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📅 Tanggal</label>
+      <input type="date" class="form-input" id="m-tanggal">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">💰 Pendapatan</label>
+        <input type="number" class="form-input" id="m-pendapatan" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🛒 Modal</label>
+        <input type="number" class="form-input" id="m-modal" inputmode="numeric">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📝 Catatan</label>
+      <input type="text" class="form-input" id="m-catatan">
+    </div>
+    <input type="hidden" id="m-id">
+    <button class="btn btn-hijau" onclick="simpanEdit()">💾 Simpan Perubahan</button>
+  </div>
+</div>
+
+<!-- BANNER INSTALL PWA -->
+<div id="install-banner" style="display:none; position:fixed; bottom:0; left:0; right:0; background:linear-gradient(135deg,#96281b,#c0392b); color:white; padding:14px 16px; z-index:9998; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 -4px 20px rgba(0,0,0,0.3);">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span style="font-size:28px;">🍜</span>
+    <div>
+      <div style="font-weight:800; font-size:14px; font-family:'Oswald',sans-serif;">Install Aplikasi</div>
+      <div style="font-size:11px; opacity:0.85;">Tambah ke layar utama HP kamu!</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); color:white; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Nunito',sans-serif;">Nanti</button>
+    <button onclick="installApp()" style="background:white; border:none; color:#c0392b; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; font-family:'Nunito',sans-serif;">📲 Install</button>
+  </div>
+</div>
+
+<!-- NOTIFIKASI -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ============ STORAGE ============
+const KUNCI = 'bakso_data_v2';
+
+function ambilData() {
+  try {
+    return JSON.parse(localStorage.getItem(KUNCI)) || [];
+  } catch(e) { return []; }
+}
+
+function simpanStorage(data) {
+  localStorage.setItem(KUNCI, JSON.stringify(data));
+}
+
+// ============ UTIL ============
+function formatRp(n) {
+  if (n === undefined || n === null || isNaN(n)) return 'Rp 0';
+  const abs = Math.abs(n);
+  let str;
+  if (abs >= 1000000) {
+    str = (abs / 1000000).toFixed(1).replace('.0','') + ' jt';
+  } else {
+    str = abs.toLocaleString('id-ID');
+  }
+  return (n < 0 ? '-' : '') + 'Rp ' + str;
+}
+
+function formatRpFull(n) {
+  if (!n) return 'Rp 0';
+  return 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+}
+
+function formatTanggal(tgl) {
+  const d = new Date(tgl + 'T00:00:00');
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  return hari[d.getDay()] + ', ' + d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function hariDariTanggal(tgl) {
+  const d = new Date(tgl + 'T00:00:00');
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  return hari[d.getDay()];
+}
+
+function idBaru() {
+  return Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+function tampilNotif(pesan, warna = 'var(--hijau)') {
+  const n = document.getElementById('notif');
+  n.textContent = pesan;
+  n.style.background = warna;
+  n.classList.add('tampil');
+  setTimeout(() => n.classList.remove('tampil'), 2500);
+}
+
+// ============ INIT ============
+window.onload = function() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const tglStr = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+  document.getElementById('inp-tanggal').value = tglStr;
+
+  const bulanStr = tglStr.substring(0, 7);
+  document.getElementById('filter-bulan').value = bulanStr;
+
+  // Header tanggal
+  document.getElementById('tanggalHeader').textContent = '📅 ' + formatTanggal(tglStr);
+
+  updateRingkasanHariIni();
+  tampilkanRekap();
+};
+
+// ============ RINGKASAN HARI INI ============
+function updateRingkasanHariIni() {
+  const data = ambilData();
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const tglHariIni = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+
+  const hariIni = data.filter(d => d.tanggal === tglHariIni);
+  const totalP = hariIni.reduce((s, d) => s + d.pendapatan, 0);
+  const totalM = hariIni.reduce((s, d) => s + d.modal, 0);
+  const totalU = totalP - totalM;
+  const margin = totalP > 0 ? ((totalU / totalP) * 100).toFixed(1) : 0;
+
+  document.getElementById('sum-pendapatan').textContent = formatRp(totalP);
+  document.getElementById('sum-modal').textContent = formatRp(totalM);
+  document.getElementById('sum-untung').textContent = formatRp(totalU);
+  document.getElementById('sum-margin').textContent = margin + '%';
+
+  const boxU = document.getElementById('box-untung');
+  const boxM = document.getElementById('box-margin');
+  if (totalU < 0) {
+    boxU.className = 'ringkasan-item rugi';
+    boxM.className = 'ringkasan-item rugi';
+    document.querySelector('#box-untung .ringkasan-label').textContent = '❌ Kerugian';
+  } else {
+    boxU.className = 'ringkasan-item untung';
+    boxM.className = 'ringkasan-item untung';
+    document.querySelector('#box-untung .ringkasan-label').textContent = '✅ Keuntungan';
+  }
+}
+
+// ============ SIMPAN DATA ============
+function simpanData() {
+  const tgl = document.getElementById('inp-tanggal').value;
+  const p = parseFloat(document.getElementById('inp-pendapatan').value) || 0;
+  const m = parseFloat(document.getElementById('inp-modal').value) || 0;
+  const cat = document.getElementById('inp-catatan').value.trim();
+
+  if (!tgl) return tampilNotif('⚠️ Pilih tanggal dulu!', '#e67e22');
+  if (p <= 0 && m <= 0) return tampilNotif('⚠️ Isi pendapatan atau modal!', '#e67e22');
+
+  const data = ambilData();
+  const entri = {
+    id: idBaru(),
+    tanggal: tgl,
+    pendapatan: p,
+    modal: m,
+    catatan: cat,
+    dibuat: new Date().toISOString()
+  };
+
+  data.push(entri);
+  data.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  simpanStorage(data);
+
+  document.getElementById('inp-pendapatan').value = '';
+  document.getElementById('inp-modal').value = '';
+  document.getElementById('inp-catatan').value = '';
+
+  const untung = p - m;
+  const emoji = untung >= 0 ? '✅' : '⚠️';
+  tampilNotif(emoji + ' Data tersimpan! Untung: ' + formatRp(untung));
+
+  updateRingkasanHariIni();
+  tampilkanRekap();
+}
+
+// ============ REKAP ============
+function tampilkanRekap() {
+  let data = ambilData();
+  const filterBulan = document.getElementById('filter-bulan').value;
+
+  if (filterBulan) {
+    data = data.filter(d => d.tanggal.startsWith(filterBulan));
+  }
+
+  data.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+  const tbody = document.getElementById('tbody-rekap');
+
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="kosong"><div class="kosong-emoji">📭</div><div class="kosong-teks">Belum ada data untuk periode ini</div></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(d => {
+    const untung = d.pendapatan - d.modal;
+    const margin = d.pendapatan > 0 ? ((untung / d.pendapatan) * 100).toFixed(1) : 0;
+    const kelasUntung = untung >= 0 ? 'td-untung' : 'td-rugi';
+    const badgeKelas = untung > 0 ? 'badge-untung' : untung < 0 ? 'badge-rugi' : 'badge-impas';
+    const badgeTeks = untung > 0 ? '▲ Untung' : untung < 0 ? '▼ Rugi' : '= Impas';
+    return `<tr>
+      <td style="text-align:left; font-size:11px; font-weight:700; white-space:nowrap">
+        ${formatTanggal(d.tanggal)}
+        ${d.catatan ? '<br><span style="font-weight:400;color:#999;font-size:10px">'+d.catatan+'</span>' : ''}
+      </td>
+      <td style="color:var(--biru); font-weight:700">${formatRp(d.pendapatan)}</td>
+      <td style="color:var(--oranye); font-weight:700">${formatRp(d.modal)}</td>
+      <td class="${kelasUntung}">${formatRp(untung)}<br><span class="badge ${badgeKelas}">${badgeTeks}</span></td>
+      <td style="font-weight:700">${margin}%</td>
+      <td>
+        <div class="td-aksi">
+          <button class="btn-kecil btn-edit" onclick="bukaModal('${d.id}')">✏️</button>
+          <button class="btn-kecil btn-hapus" onclick="hapusData('${d.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  updateStatistik();
+  gambarGrafik();
+}
+
+function resetFilter() {
+  document.getElementById('filter-bulan').value = '';
+  tampilkanRekap();
+}
+
+// ============ HAPUS ============
+function hapusData(id) {
+  if (!confirm('Hapus data ini?')) return;
+  let data = ambilData();
+  data = data.filter(d => d.id !== id);
+  simpanStorage(data);
+  tampilNotif('🗑️ Data dihapus', '#e74c3c');
+  updateRingkasanHariIni();
+  tampilkanRekap();
+}
+
+function hapusSemua() {
+  simpanStorage([]);
+  tampilNotif('🗑️ Semua data dihapus', '#e74c3c');
+  updateRingkasanHariIni();
+  tampilkanRekap();
+}
+
+// ============ MODAL EDIT ============
+function bukaModal(id) {
+  const data = ambilData();
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('m-id').value = id;
+  document.getElementById('m-tanggal').value = d.tanggal;
+  document.getElementById('m-pendapatan').value = d.pendapatan;
+  document.getElementById('m-modal').value = d.modal;
+  document.getElementById('m-catatan').value = d.catatan || '';
+  document.getElementById('modal-bg').classList.add('tampil');
+}
+
+function tutupModal(e) {
+  if (e.target.id === 'modal-bg') tutupModalLangsung();
+}
+function tutupModalLangsung() {
+  document.getElementById('modal-bg').classList.remove('tampil');
+}
+
+function simpanEdit() {
+  const id = document.getElementById('m-id').value;
+  const tgl = document.getElementById('m-tanggal').value;
+  const p = parseFloat(document.getElementById('m-pendapatan').value) || 0;
+  const m = parseFloat(document.getElementById('m-modal').value) || 0;
+  const cat = document.getElementById('m-catatan').value.trim();
+
+  if (!tgl) return tampilNotif('⚠️ Pilih tanggal!', '#e67e22');
+
+  let data = ambilData();
+  const idx = data.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  data[idx] = { ...data[idx], tanggal: tgl, pendapatan: p, modal: m, catatan: cat };
+  data.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  simpanStorage(data);
+
+  tutupModalLangsung();
+  tampilNotif('✅ Data berhasil diperbarui!');
+  updateRingkasanHariIni();
+  tampilkanRekap();
+}
+
+function batalEdit() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('form-judul').textContent = '➕ Tambah Data Harian';
+  document.getElementById('btn-simpan').innerHTML = '💾 Simpan Data';
+  document.getElementById('btn-batal').style.display = 'none';
+  document.getElementById('inp-pendapatan').value = '';
+  document.getElementById('inp-modal').value = '';
+  document.getElementById('inp-catatan').value = '';
+}
+
+// ============ STATISTIK ============
+function updateStatistik() {
+  const data = ambilData();
+  if (data.length === 0) return;
+
+  const totalP = data.reduce((s, d) => s + d.pendapatan, 0);
+  const totalM = data.reduce((s, d) => s + d.modal, 0);
+  const totalU = totalP - totalM;
+
+  document.getElementById('st-hari').textContent = data.length;
+  document.getElementById('st-omzet').textContent = formatRp(totalP);
+  document.getElementById('st-untung').textContent = formatRp(totalU);
+  document.getElementById('st-avg-omzet').textContent = formatRp(Math.round(totalP / data.length));
+  document.getElementById('st-avg-modal').textContent = formatRp(Math.round(totalM / data.length));
+  document.getElementById('st-avg-untung').textContent = formatRp(Math.round(totalU / data.length));
+
+  // Terbaik & terburuk
+  const sorted = [...data].sort((a, b) => (b.pendapatan - b.modal) - (a.pendapatan - a.modal));
+  const terbaik = sorted[0];
+  const terburuk = sorted[sorted.length - 1];
+
+  document.getElementById('st-terbaik').textContent =
+    formatTanggal(terbaik.tanggal) + ' → ' + formatRp(terbaik.pendapatan - terbaik.modal);
+  document.getElementById('st-terburuk').textContent =
+    formatTanggal(terburuk.tanggal) + ' → ' + formatRp(terburuk.pendapatan - terburuk.modal);
+
+  // Hari terbaik per minggu
+  const hariMap = {};
+  data.forEach(d => {
+    const h = hariDariTanggal(d.tanggal);
+    if (!hariMap[h]) hariMap[h] = { total: 0, count: 0 };
+    hariMap[h].total += (d.pendapatan - d.modal);
+    hariMap[h].count++;
+  });
+  const urutan = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+  const container = document.getElementById('st-hari-minggu');
+  container.innerHTML = urutan.map(h => {
+    if (!hariMap[h]) return `<div style="background:#f5f5f5; border-radius:10px; padding:8px 12px; font-size:12px; color:#bbb;">${h}</div>`;
+    const avg = Math.round(hariMap[h].total / hariMap[h].count);
+    const warna = avg >= 0 ? 'var(--hijau)' : 'var(--merah)';
+    const bg = avg >= 0 ? '#eafaf1' : '#fdedec';
+    return `<div style="background:${bg}; border-radius:10px; padding:8px 12px; font-size:12px; text-align:center; min-width:80px;">
+      <div style="font-weight:800; color:${warna}">${h}</div>
+      <div style="font-size:11px; color:${warna}; font-weight:700">${formatRp(avg)}</div>
+      <div style="font-size:10px; color:#999">${hariMap[h].count}x</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ GRAFIK ============
+let chartBar = null, chartLine = null;
+
+function gambarGrafik() {
+  const data = ambilData();
+  if (data.length === 0) return;
+
+  const sorted = [...data].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  const label = sorted.map(d => {
+    const dt = new Date(d.tanggal + 'T00:00:00');
+    return dt.getDate() + '/' + (dt.getMonth()+1);
+  });
+  const pend = sorted.map(d => d.pendapatan);
+  const mod = sorted.map(d => d.modal);
+  const untung = sorted.map(d => d.pendapatan - d.modal);
+
+  const W = Math.max(document.getElementById('grafik-bar').parentElement.clientWidth, label.length * 60);
+
+  // BAR CHART
+  const cBar = document.getElementById('grafik-bar');
+  cBar.width = W; cBar.height = 220;
+  const ctxBar = cBar.getContext('2d');
+  ctxBar.clearRect(0, 0, W, 220);
+
+  const barH = 190, padTop = 20, padLeft = 50, padRight = 10;
+  const n = label.length;
+  const barW = Math.min(Math.max((W - padLeft - padRight) / (n * 3 + 1), 8), 24);
+  const gap = barW;
+  const groupW = barW * 3 + gap;
+
+  const maxVal = Math.max(...pend, ...mod, ...untung, 1);
+
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = padTop + (barH - padTop) * (1 - i / 4);
+    ctxBar.beginPath();
+    ctxBar.setLineDash([4, 4]);
+    ctxBar.strokeStyle = '#f0d9cc';
+    ctxBar.lineWidth = 1;
+    ctxBar.moveTo(padLeft, y); ctxBar.lineTo(W - padRight, y);
+    ctxBar.stroke();
+    ctxBar.setLineDash([]);
+    ctxBar.fillStyle = '#999';
+    ctxBar.font = '9px Nunito';
+    ctxBar.textAlign = 'right';
+    ctxBar.fillText(formatRp(maxVal * i / 4), padLeft - 2, y + 3);
+  }
+
+  sorted.forEach((d, i) => {
+    const x0 = padLeft + i * groupW + gap / 2;
+    const vals = [pend[i], mod[i], untung[i]];
+    const colors = ['#2980b9', '#e67e22', untung[i] >= 0 ? '#27ae60' : '#c0392b'];
+    vals.forEach((v, j) => {
+      const bh = (Math.abs(v) / maxVal) * (barH - padTop - 10);
+      const x = x0 + j * barW;
+      const y = padTop + (barH - padTop - 10) - bh;
+      ctxBar.fillStyle = colors[j];
+      ctxBar.beginPath();
+      ctxBar.roundRect(x, y, barW - 2, bh, [3, 3, 0, 0]);
+      ctxBar.fill();
+    });
+    ctxBar.fillStyle = '#666';
+    ctxBar.font = '9px Nunito';
+    ctxBar.textAlign = 'center';
+    ctxBar.fillText(label[i], x0 + barW * 1.5, barH + 12);
+  });
+
+  // LINE CHART
+  const cLine = document.getElementById('grafik-line');
+  cLine.width = W; cLine.height = 180;
+  const ctxLine = cLine.getContext('2d');
+  ctxLine.clearRect(0, 0, W, 180);
+
+  const lineH = 155, linePad = 25;
+  const minU = Math.min(...untung);
+  const maxU = Math.max(...untung);
+  const rangeU = Math.max(maxU - minU, 1);
+
+  // Zero line
+  const zeroY = linePad + (lineH - linePad) * (1 - (0 - minU) / rangeU);
+  if (minU < 0 && maxU > 0) {
+    ctxLine.beginPath();
+    ctxLine.setLineDash([6, 4]);
+    ctxLine.strokeStyle = '#e74c3c';
+    ctxLine.lineWidth = 1;
+    ctxLine.moveTo(padLeft, zeroY); ctxLine.lineTo(W - padRight, zeroY);
+    ctxLine.stroke();
+    ctxLine.setLineDash([]);
+  }
+
+  // Grid
+  for (let i = 0; i <= 3; i++) {
+    const y = linePad + (lineH - linePad) * (i / 3);
+    ctxLine.beginPath(); ctxLine.setLineDash([4, 4]);
+    ctxLine.strokeStyle = '#f0d9cc'; ctxLine.lineWidth = 1;
+    ctxLine.moveTo(padLeft, y); ctxLine.lineTo(W - padRight, y);
+    ctxLine.stroke(); ctxLine.setLineDash([]);
+    const val = maxU - (maxU - minU) * (i / 3);
+    ctxLine.fillStyle = '#999'; ctxLine.font = '9px Nunito'; ctxLine.textAlign = 'right';
+    ctxLine.fillText(formatRp(val), padLeft - 2, y + 3);
+  }
+
+  // Gradient fill
+  const getX = i => padLeft + (i / Math.max(n - 1, 1)) * (W - padLeft - padRight);
+  const getY = v => linePad + (lineH - linePad) * (1 - (v - minU) / rangeU);
+
+  const grad = ctxLine.createLinearGradient(0, linePad, 0, lineH);
+  grad.addColorStop(0, 'rgba(39,174,96,0.3)');
+  grad.addColorStop(1, 'rgba(39,174,96,0.02)');
+  ctxLine.beginPath();
+  ctxLine.moveTo(getX(0), getY(untung[0]));
+  untung.forEach((v, i) => { if (i > 0) ctxLine.lineTo(getX(i), getY(v)); });
+  ctxLine.lineTo(getX(n - 1), lineH);
+  ctxLine.lineTo(getX(0), lineH);
+  ctxLine.closePath();
+  ctxLine.fillStyle = grad;
+  ctxLine.fill();
+
+  // Line
+  ctxLine.beginPath();
+  ctxLine.moveTo(getX(0), getY(untung[0]));
+  untung.forEach((v, i) => { if (i > 0) ctxLine.lineTo(getX(i), getY(v)); });
+  ctxLine.strokeStyle = '#27ae60';
+  ctxLine.lineWidth = 2.5;
+  ctxLine.lineJoin = 'round';
+  ctxLine.stroke();
+
+  // Dots
+  untung.forEach((v, i) => {
+    const x = getX(i), y = getY(v);
+    ctxLine.beginPath();
+    ctxLine.arc(x, y, 4, 0, Math.PI * 2);
+    ctxLine.fillStyle = v >= 0 ? '#27ae60' : '#c0392b';
+    ctxLine.fill();
+    ctxLine.strokeStyle = 'white';
+    ctxLine.lineWidth = 1.5;
+    ctxLine.stroke();
+    // Label
+    ctxLine.fillStyle = '#555'; ctxLine.font = '8px Nunito'; ctxLine.textAlign = 'center';
+    ctxLine.fillText(label[i], x, lineH + 14);
+  });
+}
+
+// ============ PWA: SERVICE WORKER ============
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('✅ Service Worker terdaftar'))
+      .catch(e => console.log('❌ SW gagal:', e));
+  });
+}
+
+// ============ PWA: TOMBOL INSTALL ============
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'none';
+  tampilNotif('🎉 Aplikasi berhasil diinstall!');
+});
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(choice => {
+    if (choice.outcome === 'accepted') tampilNotif('🎉 Sedang menginstall...');
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  });
+}
+
+// ============ NAVIGASI ============
+function gantiTab(nama) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('aktif'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('aktif'));
+  document.getElementById('sec-' + nama).classList.add('aktif');
+  event.currentTarget.classList.add('aktif');
+
+  if (nama === 'grafik') { setTimeout(gambarGrafik, 100); }
+  if (nama === 'statistik') { updateStatistik(); }
+  if (nama === 'rekap') { tampilkanRekap(); }
+}
+</script>
+</body>
+</html>
